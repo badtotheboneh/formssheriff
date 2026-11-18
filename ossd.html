@@ -24,7 +24,7 @@ button.pri{background:#1b3a2a;color:#fff;font-weight:600;padding:10px 18px}
 .in{background:#fff0a0;border:1px dashed #d4a800;padding:1px 6px;width:100%;margin:0}
 .in:focus{outline:2px solid #1b3a2a;background:#fff6c0}
 textarea.in{display:block;min-height:56px;resize:vertical}
-li .in,.blk>.in,.ind>.in{width:calc(100% - 34px)}
+li .in,.blk>.in,.ind>.in,td .in{width:calc(100% - 34px)}
 .x{float:right;color:#c00;border:0;background:none;padding:0 4px;font-size:15px}
 .ad{border:1px dashed #1b3a2a;background:#fff;padding:2px 8px;font-size:13px;font-weight:600;margin:3px 0}
 details{margin:10px 0}
@@ -56,7 +56,7 @@ const R=(g,fn,sep='\n')=>{const n=C.has(g)?C.get(g):1,s=[];for(let i=0;i<n;i++)s
 /* BBCode-каркас: только теги XenForo (BLOCK, SIZE 1-7, INDENT, LIST, TABLE2) — как в референсе ossbgb */
 const G1='#f6f9f7',G2='#ffffff';
 const HEAD='[BLOCK=#005500][CENTER][SIZE=5][COLOR=#ffffff][B]БЮРО ОПЕРАЦИИ БЕЗОПАСНЫХ УЛИЦ[/B][/COLOR][/SIZE]\n[SIZE=2][COLOR=#b6ce5f]OPERATION SAFE STREETS BUREAU[/COLOR][/SIZE][/CENTER][/BLOCK]';
-const FOOT=()=>`[BLOCK=#005500][CENTER][SIZE=1][COLOR=#ffffff]Документ создан: ${F('dc','ДД.ММ.ГГГГ',{w:9})} | Последнее обновление: ${F('du','ДД.ММ.ГГГГ',{w:9})}\n[COLOR=#b6ce5f]НЕСАНКЦИОНИРОВАННОЕ РАСПРОСТРАНЕНИЕ ПРЕСЛЕДУЕТСЯ ПО ЗАКОНУ[/COLOR][/COLOR][/SIZE][/CENTER][/BLOCK]`;
+const FOOT=()=>`[BLOCK=#005500][CENTER][SIZE=1][COLOR=#b6ce5f]НЕСАНКЦИОНИРОВАННОЕ РАСПРОСТРАНЕНИЕ ПРЕСЛЕДУЕТСЯ ПО ЗАКОНУ[/COLOR][/SIZE][/CENTER][/BLOCK]`;
 const wrap=(...p)=>`[SIZE=3][COLOR=#1a202c]${p.join('')}[/COLOR][/SIZE]`;
 const ind=s=>`[INDENT]${s}[/INDENT]`;
 const grid=r=>'[TABLE2]'+r.map(([k,v])=>`[TR2][TD2][B]${k}:[/B][/TD2][TD2]${v}[/TD2][/TR2]`).join('')+'[/TABLE2]';
@@ -70,8 +70,8 @@ f1:()=>wrap(HEAD,
  sec(G2,'ДОКАЗАТЕЛЬНАЯ БАЗА',[['Вещественные доказательства (оружие, наркотики, изъятое)','ev1','Описание изъятых улик'],['Свидетельские показания','ev2','Информация о свидетелях, их показаниях'],['Экспертные заключения','ev3','Результаты экспертиз'],['Оперативные материалы (наблюдение, ОРМ)','ev4','Данные деятельности']].map(([l,id,p])=>`[B]${l}:[/B]`+ind(F(id,p,A))).join('')),
  FOOT()),
 f2:()=>wrap(HEAD,R('p',k=>{const q=x=>`p.${k}.${x}`,g=`p.${k}.i`,s=val(q('st'));return sec(k%2?G2:G1,`УЧАСТНИК №${k+1}${RM('p',k)}`,grid([['ИМЯ, ФАМИЛИЯ',F(q('name'),'Имя Фамилия')],['ТЕКУЩИЙ СТАТУС',`[COLOR=${ST[s]||'#4000BF'}]${F(q('st'),'Статус',{o:Object.keys(ST).join('|')})}[/COLOR]`],['КЛИЧКА / ПОЗЫВНОЙ',F(q('alias'),'Кличка')],['ГРУППИРОВКА',F(q('gang'),'Название')],['РОЛЬ В ГРУППИРОВКЕ',F(q('role'),'Роль')],['НОМЕР ТЕЛЕФОНА',F(q('ph'),'000-000')],['АДРЕС',F(q('addr'),'Адрес')],['СРЕДСТВА ПЕРЕДВИЖЕНИЯ',F(q('veh'),'Марка, модель, цвет, номер')],['ПОЛ',F(q('sex'),'Пол',{o:'Мужской|Женский'})],['РАСА',F(q('race'),'Раса')],['БЛИЖАЙШИЕ РОДСТВЕННИКИ',F(q('rel'),'Не установлено')],['ТАТУИРОВКИ / ПРИМЕТЫ',F(q('tat'),'Не установлено')],['ИЗВЕСТНЫЕ СООБЩНИКИ',F(q('as'),'Не установлено')]])+`\n[B]ЛИЧНАЯ ИНФОРМАЦИЯ:[/B]\n[LIST]${R(g,j=>`[*]${F(`${g}.${j}.v`,'Репортом от ДД.ММ.ГГГГ #N — …')}${RM(g,j)}`,'')}[/LIST]${ADD(g,'пункт')}`)},'')+ADD('p','участника'),FOOT()),
-f3:()=>wrap(HEAD,`[BLOCK=${G1}][B]${F('rdate','ДД.ММ.ГГГГ',DT)}[/B]\n[CENTER][SIZE=4][B]СЛУЖЕБНЫЙ РЕПОРТ #${F('rnum','N',{w:4})}[/B][/SIZE][/CENTER]\n${F('rbody','Текст репорта: мероприятия, опросы, выводы',{t:'a',r:8})}\n[RIGHT][B]БЮРО ОПЕРАЦИИ БЕЗОПАСНЫХ УЛИЦ[/B]\n[I]${F('rrole','Должность',{w:14})} ${F('rname','Имя Фамилия',{w:14})}[/I][/RIGHT][/BLOCK]`,FOOT())};
-const NAMES={f1:'Кейс-файл: регистрационные данные и обвинения',f2:'Information Card: участники дела',f3:'Служебный репорт'};
+f3:()=>wrap(HEAD,`[BLOCK=${G1}][B]${F('rdate','ДД.ММ.ГГГГ',DT)}[/B]\n[CENTER][SIZE=4][B]ОПИСАТЕЛЬНЫЙ ОТЧЕТ/ОТЧЕТ ОБ ИНЦИДЕНТЕ/ОТЧЕТ О РАЗВЕДКЕ #${F('rnum','N',{w:4})}[/B][/SIZE][/CENTER]\n\n${F('rbody','Текст репорта: мероприятия, опросы, выводы',{t:'a',r:8})}\n[RIGHT][B]БЮРО ОПЕРАЦИИ БЕЗОПАСНЫХ УЛИЦ[/B]\n[I]${F('rrole','Должность',{w:14})} ${F('rname','Имя Фамилия',{w:14})}[/I][/RIGHT][/BLOCK]`,FOOT())
+const NAMES={f1:'Кейс-файл: регистрационные данные и обвинения',f2:'Information Card: участники дела',f3:'Описательный отчет/Отчет об инциденте/Отчет о разведке'};
 $('#sel').innerHTML=Object.entries(NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 let cur=location.hash.slice(1);if(!T[cur])cur='f1';$('#sel').value=cur;
 /* предпросмотр: мини-парсер BBCode + поля */
@@ -85,7 +85,7 @@ function tok(j){
  return `<input ${a} value="${esc(c)}"${j.dl?' list="dl"':''}${j.w?` style="width:${j.w}em"`:''}>`;
 }
 function render(s){
- s=s.replace(/\n*(\[\/?(?:TABLE2|TR2|TD2|BLOCK|INDENT|LIST|CENTER|RIGHT)(?:=[^\]]*)?\])\n*/gi,'$1').replace(/\n+(\[\*\]|\[\/list\])/gi,'$1');
+  s=s.replace(/\n*(\[\/?(?:TABLE2|TR2|TD2|BLOCK|INDENT|LIST|CENTER|RIGHT)(?:=[^\]]*)?\])\n?/gi,'$1').replace(/\n+(\[\*\]|\[\/list\])/gi,'$1');
  const SZ={1:.75,2:.85,3:1,4:1.25,5:1.5,6:1.8,7:2.2};
  const O={color:a=>[`<span style="color:${a}">`,'</span>'],block:a=>[`<div class="blk" style="background:${/^#?[\w]+$/.test(a||'')?a:'#fff'}">`,'</div>'],indent:()=>['<div class="ind">','</div>'],center:()=>['<div style="text-align:center">','</div>'],right:()=>['<div style="text-align:right">','</div>'],size:a=>[`<span style="font-size:${SZ[a]||1}em">`,'</span>'],font:a=>[`<span style="font-family:${a}">`,'</span>'],b:()=>['<b>','</b>'],i:()=>['<i>','</i>'],list:()=>['<ul>','</ul>'],table2:()=>['<table>','</table>'],tr2:()=>['<tr>','</tr>'],td2:()=>['<td>','</td>']};
  const re=/\[(\/?)([a-z0-9*]+)(?:=([^\]]*))?\]/gi;
