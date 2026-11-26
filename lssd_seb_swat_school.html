@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LSSD SEB — Генератор заявления в SWAT School</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --seb-green: #344434;
+      --seb-green-dark: #263326;
+      --seb-green-light: #445944;
+      --seb-tint: #f1f4ff;
+      --seb-header: #edf2f7;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #1a202c;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    /* Custom scrollbar for code box */
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #1e293b;
+      border-radius: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    /* Forum Preview Styling */
+    .forum-divbox {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      color: #1a202c;
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    .forum-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+    }
+    .forum-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      vertical-align: top;
+      font-size: 12.5px;
+    }
+    .forum-answer-block {
+      background-color: #f1f4ff;
+      border-radius: 4px;
+      padding: 7px 10px;
+      margin-top: 4px;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 28px;
+      font-size: 12.5px;
+    }
+    .forum-sec-bar {
+      background-color: #344434;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 3px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .forum-spoiler {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #f8fafc;
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+    .forum-spoiler summary {
+      cursor: pointer;
+      padding: 6px 10px;
+      font-weight: 600;
+      font-size: 12px;
+      color: #334155;
+      user-select: none;
+    }
+    .forum-spoiler-body {
+      padding: 8px 10px;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .input-field {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.875rem;
+      background-color: #ffffff;
+      color: #0f172a;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #344434;
+      box-shadow: 0 0 0 3px rgba(52, 68, 52, 0.15);
+    }
+    .seg-btn {
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background-color: #344434;
+      color: #ffffff;
+      border-color: #344434;
+    }
+    .spec-chip.active {
+      background-color: #344434;
+      color: #ffffff;
+      border-color: #344434;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#263326] text-white border-b border-[#3f523f] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="https://i.imgur.com/1IZekQj.png"
+          alt="LSSD SEB Emblem"
+          class="w-10 h-10 object-contain shrink-0 rounded"
+          onerror="this.style.display='none'"
+        />
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-wide leading-tight truncate">
+            LOS SANTOS COUNTY SHERIFF'S DEPARTMENT
+          </h1>
+          <p class="text-xs text-emerald-200/90 truncate">
+            Special Enforcement Bureau — Генератор заявления в SWAT School (REV 11/2026)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="hidden sm:flex items-center gap-2 bg-[#1c261c] border border-[#3f523f] rounded-lg px-3 py-1.5 text-xs">
+          <span class="text-slate-300">Заполнено:</span>
+          <span id="progressText" class="font-bold text-emerald-300">0%</span>
+        </div>
+        <button
+          id="btnFillDemo"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#344434] hover:bg-[#445944] border border-[#526b52] text-white transition cursor-pointer"
+        >
+          Пример
+        </button>
+        <button
+          id="btnResetOpen"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-900/60 hover:bg-rose-800 border border-rose-700/70 text-rose-100 transition cursor-pointer"
+        >
+          Очистить
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Form Inputs -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- General Meta -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-[#edf2f7] px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Общие сведения</h2>
+              <p class="text-xs text-slate-500">Заявление на зачисление в SWAT School • Форма отбора SEB</p>
+            </div>
+            <span id="draftSavedBadge" class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full opacity-0 transition-opacity duration-300">
+              Черновик сохранён
+            </span>
+          </div>
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="f_date" class="block text-xs font-semibold text-slate-700 mb-1">Дата подачи</label>
+              <input id="f_date" type="text" class="input-field" placeholder="ДД/ММ/ГГГГ" />
+            </div>
+            <div class="flex items-end">
+              <div class="w-full rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-600">
+                <span class="font-semibold text-slate-700">Тип запроса:</span> Зачисление в SWAT School
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 1 -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-[#344434] px-5 py-3 text-white flex items-center justify-between">
+            <h2 class="text-sm font-bold tracking-wide">СЕКЦИЯ 1. ПЕРСОНАЛЬНЫЕ ДАННЫЕ</h2>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="f_firstName" class="block text-xs font-semibold text-slate-700 mb-1">Имя</label>
+                <input id="f_firstName" type="text" class="input-field" placeholder="Marcus" />
+              </div>
+              <div>
+                <label for="f_middleName" class="block text-xs font-semibold text-slate-700 mb-1">Второе имя <span class="font-normal text-slate-400">(если есть)</span></label>
+                <input id="f_middleName" type="text" class="input-field" placeholder="N/A" />
+              </div>
+              <div>
+                <label for="f_lastName" class="block text-xs font-semibold text-slate-700 mb-1">Фамилия</label>
+                <input id="f_lastName" type="text" class="input-field" placeholder="Vance" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="f_phone" class="block text-xs font-semibold text-slate-700 mb-1">Телефон</label>
+                <input id="f_phone" type="text" class="input-field" placeholder="+1 (323) 555-0148" />
+              </div>
+              <div>
+                <label for="f_age" class="block text-xs font-semibold text-slate-700 mb-1">Полных лет</label>
+                <input id="f_age" type="number" min="18" max="75" class="input-field" placeholder="28" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Медицинские или психологические противопоказания (включая ПТСР)?
+                </label>
+                <div class="grid grid-cols-2 gap-2" data-radio-group="f_medical">
+                  <button type="button" data-value="Нет" class="seg-btn active px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Нет</button>
+                  <button type="button" data-value="Да" class="seg-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Да</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Оцените свою физическую подготовку
+                </label>
+                <div class="grid grid-cols-3 gap-1.5" data-radio-group="f_fitness">
+                  <button type="button" data-value="Отличная" class="seg-btn active px-2 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Отличная</button>
+                  <button type="button" data-value="Хорошая" class="seg-btn px-2 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Хорошая</button>
+                  <button type="button" data-value="Удовлетворительная" class="seg-btn px-2 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer truncate">Удовл.</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-[#344434] px-5 py-3 text-white flex items-center justify-between">
+            <h2 class="text-sm font-bold tracking-wide">СЕКЦИЯ 2. СЛУЖЕБНАЯ ИСТОРИЯ И СПЕЦИАЛЬНОСТИ</h2>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="f_position" class="block text-xs font-semibold text-slate-700 mb-1">Текущая должность</label>
+                <input id="f_position" type="text" class="input-field" placeholder="Patrol Deputy / FTO" />
+              </div>
+              <div>
+                <label for="f_rank" class="block text-xs font-semibold text-slate-700 mb-1">Звание</label>
+                <input id="f_rank" type="text" class="input-field" placeholder="Deputy Sheriff Bonus I" />
+              </div>
+              <div>
+                <label for="f_station" class="block text-xs font-semibold text-slate-700 mb-1">Станция/дивизион</label>
+                <input id="f_station" type="text" class="input-field" placeholder="Dillimore Station" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="f_joinDate" class="block text-xs font-semibold text-slate-700 mb-1">Дата поступления в LSSD</label>
+                <input id="f_joinDate" type="text" class="input-field" placeholder="14/03/2024" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Супервайзер</label>
+                <div class="grid grid-cols-2 gap-2" data-radio-group="f_supervisor">
+                  <button type="button" data-value="Нет" class="seg-btn active px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Нет</button>
+                  <button type="button" data-value="Да" class="seg-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Да</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Выговоры за 2 года</label>
+                <div class="grid grid-cols-2 gap-2" data-radio-group="f_reprimands">
+                  <button type="button" data-value="Нет" class="seg-btn active px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Нет</button>
+                  <button type="button" data-value="Да" class="seg-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Да</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="f_prevDivisions" class="block text-xs font-semibold text-slate-700 mb-1">
+                Предыдущие специальности и подразделения
+                <span class="font-normal text-slate-400">(Patrol, Detective Division, K-9, Aero Bureau, Traffic и др., с указанием периода службы)</span>
+              </label>
+              <textarea id="f_prevDivisions" rows="2" class="input-field" placeholder="Patrol Division (03/2024 — 01/2025), Field Training Program (01/2025 — н.в.)"></textarea>
+            </div>
+
+            <div>
+              <label for="f_similarExp" class="block text-xs font-semibold text-slate-700 mb-1">
+                Имеется ли опыт службы в подразделениях, схожих с SEB?
+                <span class="font-normal text-slate-400">(Да / Нет. Если да — SWAT, SRT, HRT, ESD или иные тактические группы: агентство, должность, период)</span>
+              </label>
+              <textarea id="f_similarExp" rows="2" class="input-field" placeholder="Нет / Да — агентство, должность, период службы"></textarea>
+            </div>
+
+            <div>
+              <label for="f_tacticalOps" class="block text-xs font-semibold text-slate-700 mb-1">
+                Участвовали ли вы в тактических операциях?
+                <span class="font-normal text-slate-400">(Да / Нет. Если да — баррикадированный подозреваемый, захват заложников, high-risk warrant и т.п., кратко опишите свою роль)</span>
+              </label>
+              <textarea id="f_tacticalOps" rows="2" class="input-field" placeholder="Опишите подробно о ситуациях в которых вы выполняли задачи."></textarea>
+            </div>
+
+            <div>
+              <label for="f_qualifications" class="block text-xs font-semibold text-slate-700 mb-1">
+                Квалификации
+                <span class="font-normal text-slate-400">(FTO, BSS, Marksman, Breacher, Tactical Medic и др., дата последнего подтверждения)</span>
+              </label>
+              <textarea id="f_qualifications" rows="2" class="input-field" placeholder="FTO (02/2026), Patrol Rifle Qualification (08/2026)"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Проводились ли в отношении вас внутренние расследования за последний год службы?
+              </label>
+              <div class="grid grid-cols-2 sm:w-48 gap-2" data-radio-group="f_iab">
+                <button type="button" data-value="Нет" class="seg-btn active px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Нет</button>
+                <button type="button" data-value="Да" class="seg-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Да</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-[#344434] px-5 py-3 text-white flex items-center justify-between">
+            <h2 class="text-sm font-bold tracking-wide">СЕКЦИЯ 3. МОТИВАЦИЯ И РЕКОМЕНДАЦИИ</h2>
+          </div>
+          <div class="p-5 space-y-4">
+            <div>
+              <label for="f_motivation" class="block text-xs font-semibold text-slate-700 mb-1">
+                Почему вы хотите проходить службу в Special Enforcement Bureau?
+              </label>
+              <textarea id="f_motivation" rows="3" class="input-field" placeholder="Опишите мотивацию, профессиональные цели и готовность к работе в SEB..."></textarea>
+            </div>
+
+            <div>
+              <label for="f_specialization" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Желаемая специализация в SEB
+              </label>
+              <div class="flex flex-wrap gap-1.5 mb-2" id="specChips">
+                <button type="button" data-spec="Entry Team" class="spec-chip px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer">Entry Team</button>
+                <button type="button" data-spec="Sniper" class="spec-chip px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer">Sniper</button>
+                <button type="button" data-spec="Breacher" class="spec-chip px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer">Breacher</button>
+                <button type="button" data-spec="Tactical Medic" class="spec-chip px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer">Tactical Medic</button>
+                <button type="button" data-spec="Negotiator" class="spec-chip px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer">Negotiator</button>
+                <button type="button" data-spec="K-9" class="spec-chip px-2.5 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer">K-9</button>
+              </div>
+              <input id="f_specialization" type="text" class="input-field" placeholder="Entry Team" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Готовы ли вы выходить на вызовы вне графика и к повышенным физическим нагрузкам?
+              </label>
+              <div class="grid grid-cols-2 sm:w-48 gap-2" data-radio-group="f_onCall">
+                <button type="button" data-value="Да" class="seg-btn active px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Да</button>
+                <button type="button" data-value="Нет" class="seg-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">Нет</button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200">
+              <p class="text-xs text-slate-500 mb-3">
+                Если есть рекомендация от супервайзера, укажите. Иначе оставьте пустым (автоматически подставится <span class="font-semibold text-slate-700">N/A</span>).
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="f_recName" class="block text-xs font-semibold text-slate-700 mb-1">Рекомендующее лицо</label>
+                  <input id="f_recName" type="text" class="input-field" placeholder="N/A" />
+                </div>
+                <div>
+                  <label for="f_recRank" class="block text-xs font-semibold text-slate-700 mb-1">Звание</label>
+                  <input id="f_recRank" type="text" class="input-field" placeholder="N/A" />
+                </div>
+                <div>
+                  <label for="f_recUnit" class="block text-xs font-semibold text-slate-700 mb-1">Подразделение</label>
+                  <input id="f_recUnit" type="text" class="input-field" placeholder="N/A" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-[#344434] px-5 py-3 text-white flex items-center justify-between">
+            <h2 class="text-sm font-bold tracking-wide">(( СЕКЦИЯ 4. ВНЕИГРОВОЙ КОНТЕКСТ ))</h2>
+            <span class="text-[11px] text-amber-200 font-medium">OOC</span>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="rounded-lg bg-[#FFFECD] border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950">
+              Информация ниже является OOC. Скриншот наказаний можно замазать только в области IP адреса.
+            </div>
+
+            <div>
+              <label for="f_forumAcc" class="block text-xs font-semibold text-slate-700 mb-1">Форумный аккаунт Gambit</label>
+              <input id="f_forumAcc" type="text" class="input-field" placeholder="https://forum.gambit-rp.ru/members/..." />
+            </div>
+
+            <div>
+              <label for="f_charPlans" class="block text-xs font-semibold text-slate-700 mb-1">Краткое описание персонажа и планы на игру</label>
+              <textarea id="f_charPlans" rows="3" class="input-field" placeholder="Характер, бэкграунд, квента и вектор развития персонажа в SEB..."></textarea>
+            </div>
+
+            <div>
+              <label for="f_ssLinks" class="block text-xs font-semibold text-slate-700 mb-1">Демонстрация игры (ссылки на топики и СС)</label>
+              <textarea id="f_ssLinks" rows="2" class="input-field" placeholder="Ссылки на топики фракций, личные топики или альбомы со скриншот-ситуациями"></textarea>
+            </div>
+
+            <div>
+              <label for="f_allChars" class="block text-xs font-semibold text-slate-700 mb-1">Все игровые персонажи за время игры</label>
+              <textarea id="f_allChars" rows="2" class="input-field" placeholder="Список персонажей (Имя_Фамилия)"></textarea>
+            </div>
+
+            <div>
+              <label for="f_oocSwatExp" class="block text-xs font-semibold text-slate-700 mb-1">Опыт игры в спецподразделениях (SWAT и аналоги) на этом или других проектах</label>
+              <textarea id="f_oocSwatExp" rows="2" class="input-field" placeholder="Проект, фракция, роль, период игры"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="f_friends" class="block text-xs font-semibold text-slate-700 mb-1">Знакомые в этой фракции</label>
+                <input id="f_friends" type="text" class="input-field" placeholder="Ники или Нет" />
+              </div>
+              <div>
+                <label for="f_doubleFaction" class="block text-xs font-semibold text-slate-700 mb-1">Double Faction (ссылка)</label>
+                <input id="f_doubleFaction" type="text" class="input-field" placeholder="Нет / ссылка" />
+              </div>
+              <div>
+                <label for="f_saesBlacklist" class="block text-xs font-semibold text-slate-700 mb-1">ЧС фракций SAES</label>
+                <input id="f_saesBlacklist" type="text" class="input-field" placeholder="Нет" />
+              </div>
+              <div>
+                <label for="f_pastNicks" class="block text-xs font-semibold text-slate-700 mb-1">Прошлые игровые никнеймы</label>
+                <input id="f_pastNicks" type="text" class="input-field" placeholder="Нет / список" />
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Скриншоты (в спойлерах)</span>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                  <input id="f_wrapImg" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 accent-[#344434]" />
+                  <span>Оборачивать ссылки в <code class="bg-slate-100 px-1 py-0.5 rounded text-[11px]">[IMG]...[/IMG]</code></span>
+                </label>
+              </div>
+
+              <div>
+                <label for="f_punishmentsImg" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Скриншот игровых наказаний <span class="font-normal text-slate-400">(прямая ссылка на изображение, по одной на строку)</span>
+                </label>
+                <textarea id="f_punishmentsImg" rows="2" class="input-field font-mono-code text-xs" placeholder="https://i.imgur.com/example1.png"></textarea>
+              </div>
+
+              <div>
+                <label for="f_2faImg" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Скриншот двухфакторной защиты (telegram/google) <span class="font-normal text-slate-400">(прямая ссылка на изображение)</span>
+                </label>
+                <textarea id="f_2faImg" rows="2" class="input-field font-mono-code text-xs" placeholder="https://i.imgur.com/example2.png"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Sticky Output & Preview -->
+      <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <!-- Tabs -->
+          <div class="bg-slate-100 px-3 pt-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex gap-1">
+              <button
+                id="tabBtnCode"
+                type="button"
+                class="px-4 py-2 text-xs font-bold rounded-t-lg bg-white text-[#344434] border-t border-l border-r border-slate-200 -mb-px cursor-pointer"
+              >
+                BBCode для форума
+              </button>
+              <button
+                id="tabBtnPreview"
+                type="button"
+                class="px-4 py-2 text-xs font-semibold rounded-t-lg text-slate-600 hover:text-slate-900 cursor-pointer"
+              >
+                Предпросмотр
+              </button>
+            </div>
+            <span id="charCount" class="text-[11px] text-slate-500 pb-2 pr-1 font-mono-code">0 симв.</span>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2">
+            <button
+              id="btnCopyCode"
+              type="button"
+              class="flex-1 min-w-[140px] px-4 py-2 rounded-lg bg-[#344434] hover:bg-[#263326] text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <span>Скопировать BBCode</span>
+            </button>
+            <button
+              id="btnCopyBlank"
+              type="button"
+              class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold transition cursor-pointer"
+              title="Скопировать чистый исправленный шаблон без заполненных данных"
+            >
+              Пустой шаблон
+            </button>
+          </div>
+
+          <!-- Tab Content: BBCode -->
+          <div id="panelCode" class="p-3 bg-[#0f172a]">
+            <textarea
+              id="bbcodeOutput"
+              readonly
+              rows="22"
+              class="w-full bg-[#0f172a] text-emerald-100 font-mono-code text-[11.5px] leading-relaxed focus:outline-none resize-y custom-scroll"
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <!-- Tab Content: Visual Preview -->
+          <div id="panelPreview" class="hidden p-4 bg-slate-200/70 max-h-[68vh] overflow-y-auto">
+            <div id="previewContainer" class="forum-divbox"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-3 text-center text-xs text-slate-500">
+    LOS SANTOS COUNTY SHERIFF'S DEPARTMENT / SPECIAL ENFORCEMENT BUREAU / 100 WEST 1ST STREET, DILLIMORE, SA
+  </footer>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl max-w-sm w-full p-5 space-y-4">
+      <div>
+        <h3 class="text-base font-bold text-slate-900">Очистить форму?</h3>
+        <p class="text-xs text-slate-600 mt-1">Все введённые данные и сохранённый черновик будут удалены. Это действие нельзя отменить.</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnResetCancel" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Отмена
+        </button>
+        <button id="btnResetConfirm" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">
+          Очистить всё
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 pointer-events-none transition-all duration-200 bg-[#263326] text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg border border-emerald-500/40">
+    Скопировано в буфер обмена
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'lssd_seb_swat_school_v1';
+
+      const textFieldIds = [
+        'f_date',
+        'f_firstName', 'f_middleName', 'f_lastName',
+        'f_phone', 'f_age',
+        'f_position', 'f_rank', 'f_station', 'f_joinDate',
+        'f_prevDivisions', 'f_similarExp', 'f_tacticalOps', 'f_qualifications',
+        'f_motivation', 'f_specialization',
+        'f_recName', 'f_recRank', 'f_recUnit',
+        'f_forumAcc', 'f_charPlans', 'f_ssLinks', 'f_allChars', 'f_oocSwatExp',
+        'f_friends', 'f_doubleFaction', 'f_saesBlacklist', 'f_pastNicks',
+        'f_punishmentsImg', 'f_2faImg'
+      ];
+
+      const requiredForProgress = [
+        'f_date', 'f_firstName', 'f_lastName', 'f_phone', 'f_age',
+        'f_position', 'f_rank', 'f_station', 'f_joinDate',
+        'f_prevDivisions', 'f_similarExp', 'f_tacticalOps', 'f_qualifications',
+        'f_motivation', 'f_specialization',
+        'f_forumAcc', 'f_charPlans', 'f_ssLinks', 'f_allChars', 'f_oocSwatExp',
+        'f_punishmentsImg', 'f_2faImg'
+      ];
+
+      const radioState = {
+        f_medical: 'Нет',
+        f_fitness: 'Отличная',
+        f_supervisor: 'Нет',
+        f_reprimands: 'Нет',
+        f_iab: 'Нет',
+        f_onCall: 'Да'
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function getTodayFormatted() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return dd + '/' + mm + '/' + yyyy;
+      }
+
+      function val(id, fallback) {
+        const node = el(id);
+        if (!node) return fallback || '';
+        const v = node.value.trim();
+        return v.length > 0 ? v : (fallback !== undefined ? fallback : '');
+      }
+
+      function formatSpoilerContent(rawText, wrapImg) {
+        const lines = rawText
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l.length > 0);
+        if (lines.length === 0) return ' ';
+        return lines
+          .map((line) => {
+            if (!wrapImg) return line;
+            if (/^\[IMG\]/i.test(line)) return line;
+            return '[IMG]' + line + '[/IMG]';
+          })
+          .join('\n');
+      }
+
+      function buildBBCode(blankMode) {
+        const g = (id, fallback) => {
+          if (blankMode) return fallback === 'N/A' ? 'N/A' : ' ';
+          return val(id, fallback);
+        };
+        const r = (key) => (blankMode ? ' ' : radioState[key]);
+        const wrapImg = el('f_wrapImg').checked;
+
+        const punishmentsContent = blankMode
+          ? ' '
+          : formatSpoilerContent(el('f_punishmentsImg').value, wrapImg);
+        const twoFaContent = blankMode
+          ? ' '
+          : formatSpoilerContent(el('f_2faImg').value, wrapImg);
+
+        const parts = [
+          '[DIVBOX=white][SIZE=3][COLOR=#1a202c]',
+          '[BLOCK=#edf2f7][CENTER][IMG width="100px"]https://i.imgur.com/1IZekQj.png[/IMG]',
+          '[FONT=Arial][SIZE=4][B]LOS SANTOS COUNTY SHERIFF`S DEPARTMENT[/B][/SIZE]',
+          '[SIZE=2][COLOR=#4a5568]SPECIAL ENFORCEMENT BUREAU / SWAT SCHOOL[/COLOR][/SIZE][/FONT][/CENTER][/BLOCK]',
+          '[BLOCK=#ffffff][CENTER][SIZE=4][B]ЗАЯВЛЕНИЕ НА ЗАЧИСЛЕНИЕ В SWAT SCHOOL[/B][/SIZE]',
+          '[SIZE=2][COLOR=#718096]ФОРМА ОТБОРА КАНДИДАТОВ SEB / REV 11/2026[/COLOR][/SIZE][/CENTER]',
+          '[TABLE2][TR2][TD2][B]Тип запроса:[/B] Зачисление в SWAT School[/TD2][TD2][B]Дата подачи:[/B] ' + g('f_date', '') + '[/TD2][/TR2][/TABLE2][/BLOCK]',
+
+          '[BLOCK=#ffffff][BLOCK=#344434][COLOR=#ffffff][B]СЕКЦИЯ 1. ПЕРСОНАЛЬНЫЕ ДАННЫЕ[/B][/COLOR][/BLOCK]',
+          '[TABLE2][TR2][TD2][B]Имя:[/B] ' + g('f_firstName', '') + '[/TD2][TD2][B]Второе имя:[/B] ' + g('f_middleName', 'N/A') + '[/TD2][TD2][B]Фамилия:[/B] ' + g('f_lastName', '') + '[/TD2][/TR2][/TABLE2]',
+          '[TABLE2][TR2][TD2][B]Телефон:[/B] ' + g('f_phone', '') + '[/TD2][TD2][B]Полных лет:[/B] ' + g('f_age', '') + '[/TD2][/TR2][/TABLE2]',
+          '[B]Есть ли медицинские или психологические противопоказания к службе (включая ПТСР)?[/B] [SIZE=2][COLOR=#718096](Да / Нет)[/COLOR][/SIZE]',
+          '[BLOCK=#f1f4ff]' + r('f_medical') + '[/BLOCK]',
+          '[B]Оцените свою физическую подготовку[/B] [SIZE=2][COLOR=#718096](Отличная / Хорошая / Удовлетворительная)[/COLOR][/SIZE]',
+          '[BLOCK=#f1f4ff]' + r('f_fitness') + '[/BLOCK][/BLOCK]',
+
+          '[BLOCK=#f7fafc][BLOCK=#344434][COLOR=#ffffff][B]СЕКЦИЯ 2. СЛУЖЕБНАЯ ИСТОРИЯ И СПЕЦИАЛЬНОСТИ[/B][/COLOR][/BLOCK]',
+          '[TABLE2][TR2][TD2][B]Текущая должность:[/B] ' + g('f_position', '') + '[/TD2][TD2][B]Звание:[/B] ' + g('f_rank', '') + '[/TD2][TD2][B]Станция/дивизион:[/B] ' + g('f_station', '') + '[/TD2][/TR2][TR2][TD2][B]Дата поступления в LSSD:[/B] ' + g('f_joinDate', '') + '[/TD2][TD2][B]Супервайзер [SIZE=2][COLOR=#718096](Да / Нет)[/COLOR][/SIZE]:[/B] ' + r('f_supervisor') + '[/TD2][TD2][B]Выговоры за 2 года [SIZE=2][COLOR=#718096](Да / Нет)[/COLOR][/SIZE]:[/B] ' + r('f_reprimands') + '[/TD2][/TR2][/TABLE2]',
+          '[B]Предыдущие специальности и подразделения[/B] [SIZE=2][COLOR=#718096](Patrol, Detective Division, K-9, Aero Bureau, Traffic и др., с указанием периода службы)[/COLOR][/SIZE]',
+          '[BLOCK=#f1f4ff]' + g('f_prevDivisions', 'N/A') + '[/BLOCK]',
+          '[B]Имеется ли опыт службы в подразделениях, схожих с SEB?[/B] [SIZE=2][COLOR=#718096](Да / Нет. Если да — SWAT, SRT, HRT, ESD или иные тактические группы: агентство, должность, период)[/COLOR][/SIZE]',
+          '[BLOCK=#f1f4ff]' + g('f_similarExp', 'Нет') + '[/BLOCK]',
+          '[B]Участвовали ли вы в тактических операциях?[/B] [SIZE=2][COLOR=#718096](Да / Нет. Если да — баррикадированный подозреваемый, захват заложников, high-risk warrant и т.п., кратко опишите свою роль)[/COLOR][/SIZE]',
+          '[BLOCK=#f1f4ff]' + g('f_tacticalOps', 'Нет') + '[/BLOCK]',
+          '[B]Квалификации[/B] [SIZE=2][COLOR=#718096](FTO, BSS, Marksman, Breacher, Tactical Medic и др., дата последнего подтверждения)[/COLOR][/SIZE]',
+          '[BLOCK=#f1f4ff]' + g('f_qualifications', 'N/A') + '[/BLOCK]',
+          '[B]Проводились ли в отношении вас внутренние расследования за последний год службы?[/B] [SIZE=2][COLOR=#718096](Да / Нет)[/COLOR][/SIZE]',
+          '[BLOCK=#f1f4ff]' + r('f_iab') + '[/BLOCK][/BLOCK]',
+
+          '[BLOCK=#ffffff][BLOCK=#344434][COLOR=#ffffff][B]СЕКЦИЯ 3. МОТИВАЦИЯ И РЕКОМЕНДАЦИИ[/B][/COLOR][/BLOCK]',
+          '[B]Почему вы хотите проходить службу в Special Enforcement Bureau?[/B]',
+          '[BLOCK=#f1f4ff]' + g('f_motivation', ' ') + '[/BLOCK]',
+          '[B]Желаемая специализация в SEB[/B] [SIZE=2][COLOR=#718096](Entry Team / Sniper / Breacher / Tactical Medic / Negotiator / K-9)[/COLOR][/SIZE]',
+          '[BLOCK=#f1f4ff]' + g('f_specialization', ' ') + '[/BLOCK]',
+          '[B]Готовы ли вы выходить на вызовы вне графика и к повышенным физическим нагрузкам?[/B] [SIZE=2][COLOR=#718096](Да / Нет)[/COLOR][/SIZE]',
+          '[BLOCK=#f1f4ff]' + r('f_onCall') + '[/BLOCK]',
+          '[SIZE=2][COLOR=#718096]Если есть рекомендация от супервайзера, укажите. Иначе оставьте N/A.[/COLOR][/SIZE]',
+          '[TABLE2][TR2][TD2][B]Рекомендующее лицо:[/B] ' + g('f_recName', 'N/A') + '[/TD2][TD2][B]Звание:[/B] ' + g('f_recRank', 'N/A') + '[/TD2][TD2][B]Подразделение:[/B] ' + g('f_recUnit', 'N/A') + '[/TD2][/TR2][/TABLE2][/BLOCK]',
+
+          '[BLOCK=#f7fafc][BLOCK=#344434][COLOR=#ffffff][B](( СЕКЦИЯ 4. ВНЕИГРОВОЙ КОНТЕКСТ ))[/B][/COLOR][/BLOCK]',
+          '[BLOCK=#FFFECD][SIZE=2]Информация ниже является OOC. Скриншот наказаний можно замазать только в области IP адреса.[/SIZE][/BLOCK]',
+          '[B]Форумный аккаунт Gambit:[/B] ' + g('f_forumAcc', ''),
+          '[B]Краткое описание персонажа и планы на игру:[/B]',
+          '[BLOCK=#f1f4ff]' + g('f_charPlans', ' ') + '[/BLOCK]',
+          '[B]Демонстрация игры (ссылки на топики и СС):[/B]',
+          '[BLOCK=#f1f4ff]' + g('f_ssLinks', 'N/A') + '[/BLOCK]',
+          '[B]Все игровые персонажи за время игры:[/B]',
+          '[BLOCK=#f1f4ff]' + g('f_allChars', ' ') + '[/BLOCK]',
+          '[B]Опыт игры в спецподразделениях (SWAT и аналоги) на этом или других проектах:[/B]',
+          '[BLOCK=#f1f4ff]' + g('f_oocSwatExp', 'Нет') + '[/BLOCK]',
+          '[TABLE2][TR2][TD2][B]Знакомые в этой фракции:[/B] ' + g('f_friends', 'Нет') + '[/TD2][TD2][B]Double Faction (ссылка):[/B] ' + g('f_doubleFaction', 'Нет') + '[/TD2][/TR2][TR2][TD2][B]ЧС фракций SAES:[/B] ' + g('f_saesBlacklist', 'Нет') + '[/TD2][TD2][B]Прошлые игровые никнеймы:[/B] ' + g('f_pastNicks', 'Нет') + '[/TD2][/TR2][/TABLE2]',
+          '[B]Скриншот игровых наказаний:[/B]',
+          '[SPOILER]' + punishmentsContent + '[/SPOILER]',
+          '',
+          '[B]Скриншот двухфакторной защиты (telegram/google):[/B]',
+          '[SPOILER]' + twoFaContent + '[/SPOILER][/BLOCK]',
+
+          '[BLOCK=#344434][CENTER][SIZE=1][COLOR=#ffffff]LOS SANTOS COUNTY SHERIFF`S DEPARTMENT / SPECIAL ENFORCEMENT BUREAU / 100 WEST 1ST STREET, DILLIMORE, SA[/COLOR][/SIZE][/CENTER][/BLOCK]',
+          '[/COLOR][/SIZE][/DIVBOX]'
+        ];
+
+        return parts.join('\n');
+      }
+
+      function escHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderSpoilerPreview(rawText, wrapImg) {
+        const lines = rawText
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l.length > 0);
+        if (lines.length === 0) {
+          return '<span class="text-slate-400 italic">Ссылка не указана</span>';
+        }
+        return lines
+          .map((line) => {
+            const cleanUrl = line.replace(/^\[IMG\]|\[\/IMG\]$/gi, '').trim();
+            if (wrapImg && /^https?:\/\//i.test(cleanUrl)) {
+              return (
+                '<div class="mb-2 last:mb-0">' +
+                '<img src="' + escHtml(cleanUrl) + '" alt="Скриншот" class="max-w-full h-auto rounded border border-slate-200 mb-1" onerror="this.style.display=\'none\'" />' +
+                '<div class="text-[11px] text-slate-500 break-all">' + escHtml(cleanUrl) + '</div>' +
+                '</div>'
+              );
+            }
+            return '<div class="text-blue-700 underline break-all">' + escHtml(cleanUrl) + '</div>';
+          })
+          .join('');
+      }
+
+      function renderPreview() {
+        const wrapImg = el('f_wrapImg').checked;
+        const container = el('previewContainer');
+
+        const blockHtml = (label, hint, value) =>
+          '<div class="mb-2">' +
+          '<div><strong>' + label + '</strong>' +
+          (hint ? ' <span class="text-[11px] text-slate-500">' + hint + '</span>' : '') +
+          '</div>' +
+          '<div class="forum-answer-block">' + escHtml(value || '—') + '</div>' +
+          '</div>';
+
+        container.innerHTML =
+          '<div style="background:#edf2f7;padding:12px;border-radius:4px;text-align:center;margin-bottom:10px;">' +
+            '<img src="https://i.imgur.com/1IZekQj.png" alt="SEB" style="width:72px;height:auto;margin:0 auto 6px;" onerror="this.style.display=\'none\'" />' +
+            '<div style="font-weight:800;font-size:14px;">LOS SANTOS COUNTY SHERIFF\'S DEPARTMENT</div>' +
+            '<div style="font-size:11px;color:#4a5568;">SPECIAL ENFORCEMENT BUREAU / SWAT SCHOOL</div>' +
+          '</div>' +
+
+          '<div style="text-align:center;margin-bottom:8px;">' +
+            '<div style="font-weight:800;font-size:14px;">ЗАЯВЛЕНИЕ НА ЗАЧИСЛЕНИЕ В SWAT SCHOOL</div>' +
+            '<div style="font-size:11px;color:#718096;">ФОРМА ОТБОРА КАНДИДАТОВ SEB / REV 11/2026</div>' +
+          '</div>' +
+          '<table class="forum-table"><tr>' +
+            '<td><strong>Тип запроса:</strong> Зачисление в SWAT School</td>' +
+            '<td><strong>Дата подачи:</strong> ' + escHtml(val('f_date', '—')) + '</td>' +
+          '</tr></table>' +
+
+          '<div style="padding:8px 0;">' +
+            '<div class="forum-sec-bar">СЕКЦИЯ 1. ПЕРСОНАЛЬНЫЕ ДАННЫЕ</div>' +
+            '<table class="forum-table"><tr>' +
+              '<td><strong>Имя:</strong> ' + escHtml(val('f_firstName', '—')) + '</td>' +
+              '<td><strong>Второе имя:</strong> ' + escHtml(val('f_middleName', 'N/A')) + '</td>' +
+              '<td><strong>Фамилия:</strong> ' + escHtml(val('f_lastName', '—')) + '</td>' +
+            '</tr></table>' +
+            '<table class="forum-table"><tr>' +
+              '<td><strong>Телефон:</strong> ' + escHtml(val('f_phone', '—')) + '</td>' +
+              '<td><strong>Полных лет:</strong> ' + escHtml(val('f_age', '—')) + '</td>' +
+            '</tr></table>' +
+            blockHtml('Есть ли медицинские или психологические противопоказания к службе (включая ПТСР)?', '(Да / Нет)', radioState.f_medical) +
+            blockHtml('Оцените свою физическую подготовку', '(Отличная / Хорошая / Удовлетворительная)', radioState.f_fitness) +
+          '</div>' +
+
+          '<div style="background:#f7fafc;padding:10px;border-radius:4px;margin-bottom:10px;">' +
+            '<div class="forum-sec-bar">СЕКЦИЯ 2. СЛУЖЕБНАЯ ИСТОРИЯ И СПЕЦИАЛЬНОСТИ</div>' +
+            '<table class="forum-table">' +
+              '<tr>' +
+                '<td><strong>Текущая должность:</strong> ' + escHtml(val('f_position', '—')) + '</td>' +
+                '<td><strong>Звание:</strong> ' + escHtml(val('f_rank', '—')) + '</td>' +
+                '<td><strong>Станция/дивизион:</strong> ' + escHtml(val('f_station', '—')) + '</td>' +
+              '</tr>' +
+              '<tr>' +
+                '<td><strong>Дата поступления в LSSD:</strong> ' + escHtml(val('f_joinDate', '—')) + '</td>' +
+                '<td><strong>Супервайзер:</strong> ' + escHtml(radioState.f_supervisor) + '</td>' +
+                '<td><strong>Выговоры за 2 года:</strong> ' + escHtml(radioState.f_reprimands) + '</td>' +
+              '</tr>' +
+            '</table>' +
+            blockHtml('Предыдущие специальности и подразделения', '(Patrol, Detective Division, K-9, Aero Bureau, Traffic и др., с указанием периода службы)', val('f_prevDivisions', 'N/A')) +
+            blockHtml('Имеется ли опыт службы в подразделениях, схожих с SEB?', '(Да / Нет. Если да — SWAT, SRT, HRT, ESD и др.)', val('f_similarExp', 'Нет')) +
+            blockHtml('Участвовали ли вы в тактических операциях?', '(Да / Нет. Кратко опишите свою роль)', val('f_tacticalOps', 'Нет')) +
+            blockHtml('Квалификации', '(FTO, BSS, Marksman, Breacher, Tactical Medic и др.)', val('f_qualifications', 'N/A')) +
+            blockHtml('Проводились ли в отношении вас внутренние расследования за последний год службы?', '(Да / Нет)', radioState.f_iab) +
+          '</div>' +
+
+          '<div style="padding:8px 0;">' +
+            '<div class="forum-sec-bar">СЕКЦИЯ 3. МОТИВАЦИЯ И РЕКОМЕНДАЦИИ</div>' +
+            blockHtml('Почему вы хотите проходить службу в Special Enforcement Bureau?', '', val('f_motivation', '—')) +
+            blockHtml('Желаемая специализация в SEB', '(Entry Team / Sniper / Breacher / Tactical Medic / Negotiator / K-9)', val('f_specialization', '—')) +
+            blockHtml('Готовы ли вы выходить на вызовы вне графика и к повышенным физическим нагрузкам?', '(Да / Нет)', radioState.f_onCall) +
+            '<div style="font-size:11px;color:#718096;margin-top:6px;">Если есть рекомендация от супервайзера, укажите. Иначе оставьте N/A.</div>' +
+            '<table class="forum-table"><tr>' +
+              '<td><strong>Рекомендующее лицо:</strong> ' + escHtml(val('f_recName', 'N/A')) + '</td>' +
+              '<td><strong>Звание:</strong> ' + escHtml(val('f_recRank', 'N/A')) + '</td>' +
+              '<td><strong>Подразделение:</strong> ' + escHtml(val('f_recUnit', 'N/A')) + '</td>' +
+            '</tr></table>' +
+          '</div>' +
+
+          '<div style="background:#f7fafc;padding:10px;border-radius:4px;margin-bottom:10px;">' +
+            '<div class="forum-sec-bar">(( СЕКЦИЯ 4. ВНЕИГРОВОЙ КОНТЕКСТ ))</div>' +
+            '<div style="background:#FFFECD;padding:6px 9px;border-radius:3px;font-size:11.5px;margin-bottom:10px;">Информация ниже является OOC. Скриншот наказаний можно замазать только в области IP адреса.</div>' +
+            '<div class="mb-2"><strong>Форумный аккаунт Gambit:</strong> ' + escHtml(val('f_forumAcc', '—')) + '</div>' +
+            blockHtml('Краткое описание персонажа и планы на игру:', '', val('f_charPlans', '—')) +
+            blockHtml('Демонстрация игры (ссылки на топики и СС):', '', val('f_ssLinks', 'N/A')) +
+            blockHtml('Все игровые персонажи за время игры:', '', val('f_allChars', '—')) +
+            blockHtml('Опыт игры в спецподразделениях (SWAT и аналоги) на этом или других проектах:', '', val('f_oocSwatExp', 'Нет')) +
+            '<table class="forum-table">' +
+              '<tr>' +
+                '<td><strong>Знакомые в этой фракции:</strong> ' + escHtml(val('f_friends', 'Нет')) + '</td>' +
+                '<td><strong>Double Faction (ссылка):</strong> ' + escHtml(val('f_doubleFaction', 'Нет')) + '</td>' +
+              '</tr>' +
+              '<tr>' +
+                '<td><strong>ЧС фракций SAES:</strong> ' + escHtml(val('f_saesBlacklist', 'Нет')) + '</td>' +
+                '<td><strong>Прошлые игровые никнеймы:</strong> ' + escHtml(val('f_pastNicks', 'Нет')) + '</td>' +
+              '</tr>' +
+            '</table>' +
+            '<div class="mt-2"><strong>Скриншот игровых наказаний:</strong></div>' +
+            '<details class="forum-spoiler" open><summary>Спойлер</summary><div class="forum-spoiler-body">' +
+              renderSpoilerPreview(el('f_punishmentsImg').value, wrapImg) +
+            '</div></details>' +
+            '<div class="mt-2"><strong>Скриншот двухфакторной защиты (telegram/google):</strong></div>' +
+            '<details class="forum-spoiler" open><summary>Спойлер</summary><div class="forum-spoiler-body">' +
+              renderSpoilerPreview(el('f_2faImg').value, wrapImg) +
+            '</div></details>' +
+          '</div>' +
+
+          '<div style="background:#344434;color:#ffffff;text-align:center;padding:6px;border-radius:3px;font-size:10px;letter-spacing:0.3px;">' +
+            'LOS SANTOS COUNTY SHERIFF\'S DEPARTMENT / SPECIAL ENFORCEMENT BUREAU / 100 WEST 1ST STREET, DILLIMORE, SA' +
+          '</div>';
+      }
+
+      function updateProgress() {
+        let filled = 0;
+        requiredForProgress.forEach((id) => {
+          const node = el(id);
+          if (node && node.value.trim().length > 0) filled++;
+        });
+        const pct = Math.round((filled / requiredForProgress.length) * 100);
+        el('progressText').textContent = pct + '%';
+      }
+
+      let saveTimer = null;
+      function saveDraft() {
+        try {
+          const payload = { fields: {}, radios: radioState, wrapImg: el('f_wrapImg').checked };
+          textFieldIds.forEach((id) => {
+            const node = el(id);
+            if (node) payload.fields[id] = node.value;
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          const badge = el('draftSavedBadge');
+          badge.style.opacity = '1';
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(() => {
+            badge.style.opacity = '0';
+          }, 1500);
+        } catch (e) {
+          // Storage unavailable
+        }
+      }
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            el('f_date').value = getTodayFormatted();
+            return;
+          }
+          const data = JSON.parse(raw);
+          if (data.fields) {
+            textFieldIds.forEach((id) => {
+              const node = el(id);
+              if (node && typeof data.fields[id] === 'string') {
+                node.value = data.fields[id];
+              }
+            });
+          }
+          if (!el('f_date').value.trim()) {
+            el('f_date').value = getTodayFormatted();
+          }
+          if (data.radios) {
+            Object.keys(radioState).forEach((k) => {
+              if (data.radios[k]) radioState[k] = data.radios[k];
+            });
+          }
+          if (typeof data.wrapImg === 'boolean') {
+            el('f_wrapImg').checked = data.wrapImg;
+          }
+          syncRadioButtons();
+          syncSpecChips();
+        } catch (e) {
+          el('f_date').value = getTodayFormatted();
+        }
+      }
+
+      function syncRadioButtons() {
+        document.querySelectorAll('[data-radio-group]').forEach((group) => {
+          const key = group.getAttribute('data-radio-group');
+          const current = radioState[key];
+          group.querySelectorAll('button[data-value]').forEach((btn) => {
+            if (btn.getAttribute('data-value') === current) {
+              btn.classList.add('active');
+            } else {
+              btn.classList.remove('active');
+            }
+          });
+        });
+      }
+
+      function syncSpecChips() {
+        const current = el('f_specialization').value.trim().toLowerCase();
+        document.querySelectorAll('#specChips button[data-spec]').forEach((btn) => {
+          if (btn.getAttribute('data-spec').toLowerCase() === current) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+
+      function updateAll(shouldSave) {
+        const code = buildBBCode(false);
+        el('bbcodeOutput').value = code;
+        el('charCount').textContent = code.length + ' симв.';
+        renderPreview();
+        updateProgress();
+        if (shouldSave) saveDraft();
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = el('toast');
+        toast.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-4');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Выделите и скопируйте код вручную');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Bind text inputs
+      textFieldIds.forEach((id) => {
+        const node = el(id);
+        if (!node) return;
+        node.addEventListener('input', () => {
+          if (id === 'f_specialization') syncSpecChips();
+          updateAll(true);
+        });
+      });
+
+      el('f_wrapImg').addEventListener('change', () => updateAll(true));
+
+      // Bind segmented radio groups
+      document.querySelectorAll('[data-radio-group]').forEach((group) => {
+        const key = group.getAttribute('data-radio-group');
+        group.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('button[data-value]');
+          if (!btn) return;
+          radioState[key] = btn.getAttribute('data-value');
+          syncRadioButtons();
+          updateAll(true);
+        });
+      });
+
+      // Bind specialization chips
+      el('specChips').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-spec]');
+        if (!btn) return;
+        el('f_specialization').value = btn.getAttribute('data-spec');
+        syncSpecChips();
+        updateAll(true);
+      });
+
+      // Tabs
+      function setTab(mode) {
+        const isCode = mode === 'code';
+        el('panelCode').classList.toggle('hidden', !isCode);
+        el('panelPreview').classList.toggle('hidden', isCode);
+
+        const activeCls = ['bg-white', 'text-[#344434]', 'font-bold', 'border-t', 'border-l', 'border-r', 'border-slate-200', '-mb-px'];
+        const idleCls = ['text-slate-600', 'font-semibold'];
+
+        if (isCode) {
+          el('tabBtnCode').classList.add(...activeCls);
+          el('tabBtnCode').classList.remove(...idleCls);
+          el('tabBtnPreview').classList.remove(...activeCls);
+          el('tabBtnPreview').classList.add(...idleCls);
+        } else {
+          el('tabBtnPreview').classList.add(...activeCls);
+          el('tabBtnPreview').classList.remove(...idleCls);
+          el('tabBtnCode').classList.remove(...activeCls);
+          el('tabBtnCode').classList.add(...idleCls);
+        }
+      }
+
+      el('tabBtnCode').addEventListener('click', () => setTab('code'));
+      el('tabBtnPreview').addEventListener('click', () => setTab('preview'));
+
+      // Copy & download buttons
+      el('btnCopyCode').addEventListener('click', () => {
+        copyText(buildBBCode(false), 'BBCode заявления скопирован!');
+      });
+
+      el('btnCopyBlank').addEventListener('click', () => {
+        copyText(buildBBCode(true), 'Пустой шаблон BBCode скопирован!');
+      });
+
+
+      // Fill demo data
+      el('btnFillDemo').addEventListener('click', () => {
+        const demo = {
+          f_date: getTodayFormatted(),
+          f_firstName: 'Marcus',
+          f_middleName: 'Daniel',
+          f_lastName: 'Vance',
+          f_phone: '+1 (323) 555-0194',
+          f_age: '29',
+          f_position: 'Field Training Officer',
+          f_rank: 'Deputy Sheriff Bonus I',
+          f_station: 'Dillimore Station',
+          f_joinDate: '12/04/2024',
+          f_prevDivisions: 'Patrol Division (04/2024 — 03/2025), Field Training Program (03/2025 — н.в.)',
+          f_similarExp: 'Нет',
+          f_tacticalOps: 'Да — участвовал в оцеплении внешнего периметра при баррикадировании вооружённого подозреваемого в Монтгомери и в сопровождении high-risk warrant в составе патрульной поддержки.',
+          f_qualifications: 'FTO (02/2026), Patrol Rifle Qualification (08/2026), First Aid / TCCC Basic (05/2026)',
+          f_motivation: 'Стремлюсь развиваться в тактическом направлении, работать в слаженной команде при инцидентах повышенного риска и повышать уровень безопасности округа Лос-Сантос.',
+          f_specialization: 'Entry Team',
+          f_recName: 'Sgt. R. Castellano',
+          f_recRank: 'Sergeant',
+          f_recUnit: 'Dillimore Station',
+          f_forumAcc: 'https://forum.gambit-rp.ru/members/12345/',
+          f_charPlans: 'Дисциплинированный и хладнокровный помощник шерифа с армейским прошлым. Планирую развивать линию становления оператора SEB: тяжёлые тренировки в SWAT School, адаптация к работе в штурмовой группе и взаимодействие с напарниками.',
+          f_ssLinks: 'https://forum.gambit-rp.ru/threads/example-topic/',
+          f_allChars: 'Marcus_Vance, David_Keller',
+          f_oocSwatExp: 'Играл в LSPD Metro Division (2024, оператор) и LSSD Patrol (2024–2026).',
+          f_friends: 'Нет',
+          f_doubleFaction: 'Нет',
+          f_saesBlacklist: 'Нет',
+          f_pastNicks: 'David_Keller',
+          f_punishmentsImg: 'https://i.imgur.com/1IZekQj.png',
+          f_2faImg: 'https://i.imgur.com/1IZekQj.png'
+        };
+        Object.keys(demo).forEach((k) => {
+          const node = el(k);
+          if (node) node.value = demo[k];
+        });
+        radioState.f_medical = 'Нет';
+        radioState.f_fitness = 'Отличная';
+        radioState.f_supervisor = 'Нет';
+        radioState.f_reprimands = 'Нет';
+        radioState.f_iab = 'Нет';
+        radioState.f_onCall = 'Да';
+        syncRadioButtons();
+        syncSpecChips();
+        updateAll(true);
+        showToast('Пример заявления заполнен');
+      });
+
+      // Reset modal
+      function openResetModal() {
+        el('resetModal').classList.remove('hidden');
+        el('resetModal').classList.add('flex');
+      }
+      function closeResetModal() {
+        el('resetModal').classList.add('hidden');
+        el('resetModal').classList.remove('flex');
+      }
+
+      el('btnResetOpen').addEventListener('click', openResetModal);
+      el('btnResetCancel').addEventListener('click', closeResetModal);
+      el('resetModal').addEventListener('click', (ev) => {
+        if (ev.target === el('resetModal')) closeResetModal();
+      });
+
+      el('btnResetConfirm').addEventListener('click', () => {
+        textFieldIds.forEach((id) => {
+          const node = el(id);
+          if (node) node.value = '';
+        });
+        el('f_date').value = getTodayFormatted();
+        radioState.f_medical = 'Нет';
+        radioState.f_fitness = 'Отличная';
+        radioState.f_supervisor = 'Нет';
+        radioState.f_reprimands = 'Нет';
+        radioState.f_iab = 'Нет';
+        radioState.f_onCall = 'Да';
+        el('f_wrapImg').checked = true;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        syncRadioButtons();
+        syncSpecChips();
+        updateAll(false);
+        closeResetModal();
+        showToast('Форма очищена');
+      });
+
+      // Init
+      loadDraft();
+      updateAll(false);
+    })();
+  </script>
+</body>
+</html>
